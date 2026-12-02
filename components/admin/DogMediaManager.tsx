@@ -114,7 +114,10 @@ export default function DogMediaManager({ dogId, dogName }: { dogId: string; dog
 
     for (const picked of Array.from(files)) {
       let file = picked;
-      const isImage = isImageFile(file);
+      // Checked by content first: a HEIC photo can arrive with no type, or
+      // with a generic one, and must not be turned away as "unsupported".
+      const isHeic = await isHeicFile(file);
+      const isImage = isHeic || isImageFile(file);
       const isVideo = !isImage && isVideoFile(file);
 
       if (!isImage && !isVideo) {
@@ -123,7 +126,7 @@ export default function DogMediaManager({ dogId, dogName }: { dogId: string; dog
       }
       // iPhone HEIC photos only display in Safari, so store a JPEG instead.
       // Done before the size check: the JPEG is what gets stored.
-      if (isImage && (await isHeicFile(file))) {
+      if (isHeic) {
         setUploading(true);
         try {
           file = await prepareImageForUpload(file);

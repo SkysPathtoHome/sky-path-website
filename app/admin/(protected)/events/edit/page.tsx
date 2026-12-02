@@ -9,6 +9,7 @@ import type { Event, EventInsert, EventStatus, EventUpdate } from "@/types/datab
 import { slugify } from "@/lib/slugify";
 import { triggerDeploy } from "@/lib/trigger-deploy";
 import { removeEventCoverObject } from "@/lib/storage-cleanup";
+import { isHeicFile, prepareImageForUpload } from "@/lib/heic-convert";
 import FocalPointPicker from "@/components/admin/FocalPointPicker";
 import RichTextField from "@/components/admin/RichTextField";
 
@@ -110,10 +111,25 @@ function EditEventForm() {
     await Promise.all(urls.map((url) => removeEventCoverObject(url)));
   }
 
-  async function handleCoverUpload(file: File | undefined) {
-    if (!file) return;
+  async function handleCoverUpload(picked: File | undefined) {
+    if (!picked) return;
     setCoverError(null);
     const replacedCover = form.cover_image_url;
+
+    // iPhone HEIC photos only display in Safari, so store a JPEG instead.
+    // Some phones hand a HEIC over with no type at all, hence the check first.
+    let file = picked;
+    if (await isHeicFile(file)) {
+      setCoverUploading(true);
+      try {
+        file = await prepareImageForUpload(file);
+      } catch {
+        setCoverUploading(false);
+        setCoverError("This iPhone (HEIC) photo could not be converted. Save it as a JPEG and try again.");
+        return;
+      }
+      setCoverUploading(false);
+    }
 
     if (!file.type.startsWith("image/")) {
       setCoverError("Cover photo must be an image.");

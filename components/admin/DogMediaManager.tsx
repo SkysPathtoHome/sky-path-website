@@ -6,6 +6,7 @@ import type { DogMedia, DogUpdate, PhotoCrop } from "@/types/database";
 import PhotoCropEditor from "@/components/admin/PhotoCropEditor";
 import CroppedPhoto from "@/components/dogs/CroppedPhoto";
 import { focalFromCrop } from "@/lib/photo-crop";
+import { isHeicFile, prepareImageForUpload } from "@/lib/heic-convert";
 
 const MAX_DOG_PHOTOS = 5;
 const MAX_DOG_VIDEOS = 1;
@@ -111,13 +112,27 @@ export default function DogMediaManager({ dogId, dogName }: { dogId: string; dog
     let addedPhotos = 0;
     let addedVideos = 0;
 
-    for (const file of Array.from(files)) {
+    for (const picked of Array.from(files)) {
+      let file = picked;
       const isImage = isImageFile(file);
       const isVideo = !isImage && isVideoFile(file);
 
       if (!isImage && !isVideo) {
         setError(`${file.name}: unsupported file type.`);
         continue;
+      }
+      // iPhone HEIC photos only display in Safari, so store a JPEG instead.
+      // Done before the size check: the JPEG is what gets stored.
+      if (isImage && (await isHeicFile(file))) {
+        setUploading(true);
+        try {
+          file = await prepareImageForUpload(file);
+        } catch {
+          setError(`${picked.name}: this iPhone (HEIC) photo could not be converted. Save it as a JPEG and try again.`);
+          setUploading(false);
+          continue;
+        }
+        setUploading(false);
       }
       if (isImage && photoCount + addedPhotos >= MAX_DOG_PHOTOS) {
         setError(`A dog can have at most ${MAX_DOG_PHOTOS} photos.`);

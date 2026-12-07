@@ -30,7 +30,7 @@ const boardMembers = [
     name: "Brianna Trent",
     title: "President and Director",
     photo: "/board/brianna-trent.jpg",
-    bio: "As President, Brianna leads the rescue and its board meetings and oversees daily operations, coordinating intake, veterinary care, fostering, and adoptions. She especially loves special needs animals and caring for them.",
+    bio: "As President, Brianna leads the rescue and its board meetings and oversees daily operations, including intake, veterinary care, fostering, and adoptions. She has a special place in her heart for dogs with medical needs, special needs, and those who have suffered abuse or been overlooked because their care may be more difficult or expensive. Brianna is passionate about helping these dogs heal and giving them the chance to experience the safe, loving life they deserve. Animals have always been family to her, and she considers her dogs her kids, which is reflected in the care and commitment she gives every dog that comes into Sky's Path to Home.",
   },
   {
     name: "Gregory Trent",

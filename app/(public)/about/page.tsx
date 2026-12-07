@@ -73,7 +73,7 @@ function TeamGrid({ members }: { members: TeamMember[] }) {
         <li key={member.name} className="rounded-xl bg-brand-gray p-5 text-center">
           <div
             className={`relative mx-auto w-full max-w-[336px] overflow-hidden rounded-2xl bg-brand-soft-blue/40 ${
-              member.portrait ? "aspect-[3/4]" : "aspect-square"
+              member.portrait ? "aspect-[2/3]" : "aspect-square"
             }`}
           >
             <Image

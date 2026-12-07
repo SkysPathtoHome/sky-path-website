@@ -99,7 +99,7 @@ export default function AboutPage() {
 
       <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         <h2 className="font-heading text-2xl font-semibold text-brand-deep-blue">Sky’s Story</h2>
-        <div className="mt-4 space-y-4 text-lg leading-relaxed text-brand-charcoal">
+        <div className="mt-4 space-y-4 text-base leading-relaxed text-brand-charcoal">
           <p>
             Sky’s Path to Home was created in memory of our beloved rescue dog, Sky.
           </p>

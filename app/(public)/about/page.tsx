@@ -46,6 +46,53 @@ const boardMembers = [
   },
 ];
 
+const volunteerLeaders = [
+  {
+    name: "Ashley Schwartz",
+    title: "Fundraising Manager",
+    photo: "/volunteers/ashley-schwartz.jpg",
+    photoAlt: "Ashley Schwartz with her dog",
+    portrait: true,
+    bio: "Meet Ashley, our Fundraising Manager at Sky's Path to Home. She plans events, builds community support, and brings heart and energy to every fundraiser, all so every dog has a safe path to a loving home. When she's not working, you'll probably find her with her four-legged best friend by her side.",
+  },
+];
+
+type TeamMember = {
+  name: string;
+  title: string;
+  photo: string;
+  bio: string;
+  photoAlt?: string;
+  portrait?: boolean;
+};
+
+function TeamGrid({ members }: { members: TeamMember[] }) {
+  return (
+    <ul className="mt-6 grid gap-6 sm:grid-cols-3">
+      {members.map((member) => (
+        <li key={member.name} className="rounded-xl bg-brand-gray p-5 text-center">
+          <div
+            className={`relative mx-auto w-full max-w-[336px] overflow-hidden rounded-2xl bg-brand-soft-blue/40 ${
+              member.portrait ? "aspect-[3/4]" : "aspect-square"
+            }`}
+          >
+            <Image
+              src={member.photo}
+              alt={member.photoAlt ?? member.name}
+              fill
+              className="object-cover"
+              sizes="(min-width: 640px) 336px, 90vw"
+            />
+          </div>
+          <p className="mt-4 font-heading font-semibold text-brand-deep-blue">{member.name}</p>
+          <p className="mt-1 text-sm text-brand-charcoal/80">{member.title}</p>
+          <p className="mt-3 text-left text-xs leading-relaxed text-brand-charcoal/80">{member.bio}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function AboutPage() {
   return (
     <>
@@ -176,24 +223,12 @@ export default function AboutPage() {
         <h2 className="font-heading text-2xl font-semibold text-brand-deep-blue">
           Leadership &amp; Board
         </h2>
-        <ul className="mt-6 grid gap-6 sm:grid-cols-3">
-          {boardMembers.map((member) => (
-            <li key={member.name} className="rounded-xl bg-brand-gray p-5 text-center">
-              <div className="relative mx-auto aspect-square w-full max-w-[336px] overflow-hidden rounded-2xl bg-brand-soft-blue/40">
-                <Image
-                  src={member.photo}
-                  alt={member.name}
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 640px) 336px, 90vw"
-                />
-              </div>
-              <p className="mt-4 font-heading font-semibold text-brand-deep-blue">{member.name}</p>
-              <p className="mt-1 text-sm text-brand-charcoal/80">{member.title}</p>
-              <p className="mt-3 text-left text-xs leading-relaxed text-brand-charcoal/80">{member.bio}</p>
-            </li>
-          ))}
-        </ul>
+        <TeamGrid members={boardMembers} />
+
+        <h2 className="mt-12 font-heading text-2xl font-semibold text-brand-deep-blue">
+          Volunteer Leadership Team
+        </h2>
+        <TeamGrid members={volunteerLeaders} />
       </section>
 
       <section className="border-t border-brand-soft-blue/40 bg-brand-gray">

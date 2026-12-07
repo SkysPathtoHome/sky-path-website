@@ -52,7 +52,7 @@ const volunteerLeaders = [
     title: "Fundraising Manager",
     photo: "/volunteers/ashley-schwartz.jpg",
     photoAlt: "Ashley Schwartz with her dog",
-    portrait: true,
+    wholePhoto: true,
     bio: "Meet Ashley, our Fundraising Manager at Sky's Path to Home. She plans events, builds community support, and brings heart and energy to every fundraiser, all so every dog has a safe path to a loving home. When she's not working, you'll probably find her with her four-legged best friend by her side.",
   },
 ];
@@ -63,7 +63,8 @@ type TeamMember = {
   photo: string;
   bio: string;
   photoAlt?: string;
-  portrait?: boolean;
+  /** Show the whole photo inside the square instead of cropping it to fill. */
+  wholePhoto?: boolean;
 };
 
 function TeamGrid({ members }: { members: TeamMember[] }) {
@@ -72,15 +73,13 @@ function TeamGrid({ members }: { members: TeamMember[] }) {
       {members.map((member) => (
         <li key={member.name} className="rounded-xl bg-brand-gray p-5 text-center">
           <div
-            className={`relative mx-auto w-full max-w-[336px] overflow-hidden rounded-2xl bg-brand-soft-blue/40 ${
-              member.portrait ? "aspect-[2/3]" : "aspect-square"
-            }`}
+            className="relative mx-auto aspect-square w-full max-w-[336px] overflow-hidden rounded-2xl bg-brand-soft-blue/40"
           >
             <Image
               src={member.photo}
               alt={member.photoAlt ?? member.name}
               fill
-              className="object-cover"
+              className={member.wholePhoto ? "object-contain" : "object-cover"}
               sizes="(min-width: 640px) 336px, 90vw"
             />
           </div>

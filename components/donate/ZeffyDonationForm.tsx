@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/lib/site-config";
 
 // Zeffy's form can take several seconds to appear. An iframe paints white
@@ -12,15 +12,41 @@ import { siteConfig } from "@/lib/site-config";
 // `{ id: "zeffy-iframe", height }` messages both just echo the frame height
 // (the layout pads itself to fill whatever it's given), so the only usable
 // signal is the "step-changed" message it posts as a donor moves through
-// the form. The steps differ a lot in height: the amount picker
-// ("selection") and the monthly upsell ("pushMonthly") fit in ~480px, while
-// "payment" (summary, card fields, donor details) runs to ~1500px at phone
-// width. So the frame is short by default and grows for the payment step;
-// anything that still overflows scrolls inside the iframe as before.
+// the form.
+//
+// A frame that is shorter than the form makes the form scroll inside the
+// frame, and on a phone that traps people: the frame fills the screen, a
+// swipe moves only the form, and the page underneath will not move unless
+// they find the thin strip beside it. So the frame must always be at least
+// as tall as the tallest thing the step can show. Heights below were
+// measured on the live form (2026-12-11) with a margin for error messages:
+//
+// - "selection" (amount picker) and "pushMonthly" (monthly upsell): 490 to
+//   630px, tallest on a narrow phone with Monthly picked.
+// - "payment": about 1,200 to 1,500px when it opens, but it grows to 2,400
+//   to 2,800px once a donor picks Card (card fields plus name, email and
+//   address appear) and ticks the in-honor, notify and organization boxes.
+//   The narrower the frame, the taller the form. Zeffy sends no message
+//   when it grows, so the frame takes the full height as soon as the
+//   payment step opens; the form pads the unused space with its own
+//   background.
 
 const ZEFFY_ORIGIN = "https://www.zeffy.com";
-const COMPACT_HEIGHT = 540;
-const PAYMENT_HEIGHT = 1600;
+
+// [frame narrower than this many px, compact height, payment height]
+const HEIGHTS: ReadonlyArray<readonly [number, number, number]> = [
+  [300, 680, 3000],
+  [360, 580, 2880],
+  [450, 580, 2720],
+  [Infinity, 580, 2600],
+];
+
+function heightsFor(width: number | null) {
+  // Before the first measurement assume the narrowest frame: too tall only
+  // leaves blank space, too short brings the trapped scrolling back.
+  const row = HEIGHTS.find(([maxWidth]) => (width ?? 0) < maxWidth) ?? HEIGHTS[0];
+  return { compact: row[1], payment: row[2] };
+}
 
 type ZeffyMessage = {
   type?: unknown;
@@ -30,6 +56,18 @@ type ZeffyMessage = {
 export default function ZeffyDonationForm() {
   const [loaded, setLoaded] = useState(false);
   const [step, setStep] = useState<string | null>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setWidth(Math.round(entry.contentRect.width));
+    });
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     function onMessage(event: MessageEvent) {
@@ -48,10 +86,11 @@ export default function ZeffyDonationForm() {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  const height = step === "payment" ? PAYMENT_HEIGHT : COMPACT_HEIGHT;
+  const { compact, payment } = heightsFor(width);
+  const height = step === "payment" ? payment : compact;
 
   return (
-    <div className="relative mt-4 overflow-hidden rounded-lg bg-brand-white">
+    <div ref={wrapperRef} className="relative mt-4 overflow-hidden rounded-lg bg-brand-white">
       {!loaded && (
         <div className="absolute inset-0 flex items-center justify-center px-4 text-center">
           <p className="animate-pulse text-sm text-brand-charcoal/60">

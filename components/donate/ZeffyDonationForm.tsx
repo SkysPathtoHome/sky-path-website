@@ -29,16 +29,19 @@ import { siteConfig } from "@/lib/site-config";
 //   The narrower the frame, the taller the form. Zeffy sends no message
 //   when it grows, so the frame takes the full height as soon as the
 //   payment step opens; the form pads the unused space with its own
-//   background.
+//   background. Greg found the full 2,600 to 3,000px too long (12-11), so
+//   the payment heights cover Card plus error messages (2,000 to 2,350px)
+//   but not all three optional boxes ticked at once; that rare case
+//   scrolls inside the frame for the last few hundred px.
 
 const ZEFFY_ORIGIN = "https://www.zeffy.com";
 
 // [frame narrower than this many px, compact height, payment height]
 const HEIGHTS: ReadonlyArray<readonly [number, number, number]> = [
-  [300, 680, 3000],
-  [360, 580, 2880],
-  [450, 580, 2720],
-  [Infinity, 580, 2600],
+  [300, 680, 2480],
+  [360, 580, 2380],
+  [450, 580, 2240],
+  [Infinity, 580, 2120],
 ];
 
 function heightsFor(width: number | null) {

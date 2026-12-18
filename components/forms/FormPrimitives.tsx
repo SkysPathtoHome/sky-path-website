@@ -38,7 +38,7 @@ export function TextField({
   min?: number;
   max?: number;
   describedBy?: string;
-  /** A person's name: at least NAME_MIN_LETTERS letters; only letters, hyphens and spaces. */
+  /** A person's name: at least NAME_MIN_LETTERS letters; only letters, hyphens, apostrophes and spaces. */
   personName?: boolean;
 }) {
   const problem = personName ? nameProblem(value) : null;
@@ -85,10 +85,11 @@ export function countLetters(value: string): number {
 // Two, so short real names like Al, Jo, Li and Ng still go through.
 export const NAME_MIN_LETTERS = 2;
 
-// Anything other than a letter (any alphabet, accents included), a hyphen or
-// a space -- so no periods, commas, digits or other symbols. Spaces stay
-// allowed because the full-name boxes need them ("Mary Smith").
-const NAME_DISALLOWED = /[^\p{L}\p{M} -]/u;
+// Anything other than a letter (any alphabet, accents included), a hyphen,
+// an apostrophe or a space -- so no periods, commas, digits or other symbols.
+// Both apostrophes count: phones turn ' into ’ as people type (O’Brien).
+// Spaces stay allowed because the full-name boxes need them ("Mary Smith").
+const NAME_DISALLOWED = /[^\p{L}\p{M} '’-]/u;
 
 /**
  * What is wrong with a typed name, as a short live hint for the label line
@@ -99,8 +100,8 @@ export function nameProblem(value: string): { hint: string; message: string } | 
   if (!value.trim()) return null;
   if (NAME_DISALLOWED.test(value)) {
     return {
-      hint: "Letters and hyphens only",
-      message: "Names can only use letters, hyphens and spaces. Please remove any periods, commas, numbers or other symbols.",
+      hint: "Letters, hyphens and apostrophes only",
+      message: "Names can only use letters, hyphens, apostrophes and spaces. Please remove any periods, commas, numbers or other symbols.",
     };
   }
   const missing = NAME_MIN_LETTERS - countLetters(value);

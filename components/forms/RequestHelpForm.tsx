@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { FormField, inputClasses } from "@/components/forms/FormField";
+import { TextField, nameProblem } from "@/components/forms/FormPrimitives";
 import Turnstile from "@/components/forms/Turnstile";
 import { submitForm } from "@/lib/submit-form";
 
@@ -19,10 +20,23 @@ export default function RequestHelpForm() {
   const [status, setStatus] = useState<"idle" | "submitting" | "submitted">("idle");
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [name, setName] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    // This form skips the browser's own checks (noValidate), so the name
+    // rules are enforced here as well as shown live on the box.
+    if (!name.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    const nameIssue = nameProblem(name);
+    if (nameIssue) {
+      setError(nameIssue.message);
+      return;
+    }
 
     if (!turnstileToken) {
       setError("Please complete the verification challenge below.");
@@ -34,7 +48,7 @@ export default function RequestHelpForm() {
     try {
       await submitForm({
         formType: "request_help",
-        name: String(form.get("name") || ""),
+        name: name.trim(),
         email: String(form.get("email") || ""),
         phone: String(form.get("phone") || ""),
         message: String(form.get("message") || ""),
@@ -76,9 +90,7 @@ export default function RequestHelpForm() {
         </select>
       </FormField>
 
-      <FormField label="Name" htmlFor="help-name" required>
-        <input id="help-name" name="name" type="text" required className={inputClasses} />
-      </FormField>
+      <TextField id="help-name" label="Name" value={name} onChange={setName} required personName />
 
       <FormField label="Email" htmlFor="help-email" required>
         <input id="help-email" name="email" type="email" required className={inputClasses} />

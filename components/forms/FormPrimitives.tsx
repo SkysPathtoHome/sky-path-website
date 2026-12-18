@@ -27,7 +27,6 @@ export function TextField({
   max,
   describedBy,
   personName,
-  minLetters = NAME_MIN_LETTERS,
 }: {
   id: string;
   label: string;
@@ -39,12 +38,10 @@ export function TextField({
   min?: number;
   max?: number;
   describedBy?: string;
-  /** A person's name: at least `minLetters` letters and no periods. */
+  /** A person's name: at least NAME_MIN_LETTERS letters and no periods. */
   personName?: boolean;
-  /** Letters a personName needs; references keep the default of 3. */
-  minLetters?: number;
 }) {
-  const problem = personName ? nameProblem(value, minLetters) : null;
+  const problem = personName ? nameProblem(value) : null;
   const hintId = `${id}-name-hint`;
   return (
     <div className="flex h-full flex-col">
@@ -85,24 +82,25 @@ export function countLetters(value: string): number {
   return (value.match(/\p{L}/gu) || []).length;
 }
 
-export const NAME_MIN_LETTERS = 3;
+// Two, so short real names like Al, Jo, Li and Ng still go through.
+export const NAME_MIN_LETTERS = 2;
 
 /**
  * What is wrong with a typed name, as a short live hint for the label line
  * and a full sentence for the browser's submit message. null when it is fine
  * or still empty (an empty box is left to `required`).
  */
-function nameProblem(value: string, minLetters: number): { hint: string; message: string } | null {
+function nameProblem(value: string): { hint: string; message: string } | null {
   if (!value.trim()) return null;
   if (value.includes(".")) {
     return { hint: "No periods, please", message: "Names can't include periods. Please remove the period." };
   }
-  const missing = minLetters - countLetters(value);
+  const missing = NAME_MIN_LETTERS - countLetters(value);
   if (missing <= 0) return null;
   const letters = `${missing} more letter${missing === 1 ? "" : "s"}`;
   return {
     hint: `${letters} needed`,
-    message: `Add ${letters}. A name needs at least ${minLetters} letters.`,
+    message: `Add ${letters}. A name needs at least ${NAME_MIN_LETTERS} letters.`,
   };
 }
 

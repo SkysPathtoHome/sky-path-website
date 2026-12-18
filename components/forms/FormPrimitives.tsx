@@ -41,12 +41,25 @@ export function TextField({
   /** Block the submit until the answer holds at least this many letters. */
   minLetters?: number;
 }) {
-  const letterMessage = minLetters ? lettersMessage(value, minLetters) : "";
+  const missingLetters = minLetters ? lettersMissing(value, minLetters) : 0;
+  const letterMessage = missingLetters
+    ? `Add ${missingLetters} more letter${missingLetters === 1 ? "" : "s"}. A name needs at least ${minLetters} letters.`
+    : "";
+  const hintId = `${id}-letters-hint`;
   return (
     <div className="flex h-full flex-col">
-      <label htmlFor={id} className="pb-1">
-        <Label label={label} required={required} />
-      </label>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-1">
+        <label htmlFor={id}>
+          <Label label={label} required={required} />
+        </label>
+        {minLetters ? (
+          // Updates as they type, on the label line so the box stays level
+          // with the boxes beside it. Empty until they start typing.
+          <span id={hintId} aria-live="polite" className="text-xs font-medium text-red-700">
+            {missingLetters ? `${missingLetters} more letter${missingLetters === 1 ? "" : "s"} needed` : ""}
+          </span>
+        ) : null}
+      </div>
       <input
         id={id}
         type={type}
@@ -56,7 +69,8 @@ export function TextField({
         placeholder={placeholder}
         min={min}
         max={max}
-        aria-describedby={describedBy}
+        aria-describedby={[describedBy, missingLetters ? hintId : ""].filter(Boolean).join(" ") || undefined}
+        aria-invalid={missingLetters ? true : undefined}
         // The browser refuses the submit and shows this message on the box
         // while it is set; an empty box is left to `required`.
         ref={minLetters ? (el) => el?.setCustomValidity(letterMessage) : undefined}
@@ -71,9 +85,10 @@ export function countLetters(value: string): number {
   return (value.match(/\p{L}/gu) || []).length;
 }
 
-function lettersMessage(value: string, minLetters: number): string {
-  if (!value.trim() || countLetters(value) >= minLetters) return "";
-  return `Please enter at least ${minLetters} letters.`;
+/** Letters still needed; 0 for an empty box, which `required` handles. */
+function lettersMissing(value: string, minLetters: number): number {
+  if (!value.trim()) return 0;
+  return Math.max(0, minLetters - countLetters(value));
 }
 
 const PHONE_PATTERN = "\\(\\d{3}\\) \\d{3}-\\d{4}";

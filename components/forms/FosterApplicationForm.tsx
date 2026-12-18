@@ -387,7 +387,7 @@ export default function FosterApplicationForm() {
           <>
             <RadioGroupField name="landlordAllowsFoster" label="Does your landlord or property manager allow foster dogs?" value={form.landlordAllowsFoster} onChange={(v) => update("landlordAllowsFoster", v)} options={["Yes", "No", "Not applicable"]} required />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <TextField id="foster-landlord-name" label="Landlord or property manager name" value={form.landlordName} onChange={(v) => update("landlordName", v)} required />
+              <TextField id="foster-landlord-name" label="Landlord or property manager name" value={form.landlordName} onChange={(v) => update("landlordName", v)} required personName />
               <PhoneField id="foster-landlord-phone" label="Landlord or property manager phone" value={form.landlordPhone} onChange={(v) => update("landlordPhone", v)} required />
             </div>
           </>
@@ -527,7 +527,7 @@ export default function FosterApplicationForm() {
         </div>
         <p className="text-sm font-medium text-brand-charcoal">Second reference (optional)</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <TextField id="foster-ref2-name" label="Reference name" value={form.ref2Name} onChange={(v) => update("ref2Name", v)} />
+          <TextField id="foster-ref2-name" label="Reference name" value={form.ref2Name} onChange={(v) => update("ref2Name", v)} personName />
           <TextField id="foster-ref2-rel" label="Relationship to applicant" value={form.ref2Relationship} onChange={(v) => update("ref2Relationship", v)} />
           <TextField id="foster-ref2-contact" label="Reference phone number or email" value={form.ref2Contact} onChange={(v) => update("ref2Contact", v)} />
         </div>

@@ -518,6 +518,7 @@ function AdoptApplicationFormInner() {
               value={form.landlordName}
               onChange={(v) => update("landlordName", v)}
               required
+              personName
             />
             <PhoneField
               id="adopt-landlord-phone"

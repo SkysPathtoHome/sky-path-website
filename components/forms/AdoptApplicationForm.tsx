@@ -461,8 +461,8 @@ function AdoptApplicationFormInner() {
       <div className="space-y-4">
         <SectionHeading>Applicant Information</SectionHeading>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField id="adopt-first-name" label="First name" value={form.firstName} onChange={(v) => update("firstName", v)} required personName />
-          <TextField id="adopt-last-name" label="Last name" value={form.lastName} onChange={(v) => update("lastName", v)} required personName />
+          <TextField id="adopt-first-name" label="First name" value={form.firstName} onChange={(v) => update("firstName", v)} required personName minLetters={2} />
+          <TextField id="adopt-last-name" label="Last name" value={form.lastName} onChange={(v) => update("lastName", v)} required personName minLetters={2} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField id="adopt-email" label="Email address" type="email" placeholder="you@example.com" value={form.email} onChange={(v) => update("email", v)} required />

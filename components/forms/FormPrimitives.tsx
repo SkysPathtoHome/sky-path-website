@@ -26,7 +26,7 @@ export function TextField({
   min,
   max,
   describedBy,
-  minLetters,
+  personName,
 }: {
   id: string;
   label: string;
@@ -38,25 +38,22 @@ export function TextField({
   min?: number;
   max?: number;
   describedBy?: string;
-  /** Block the submit until the answer holds at least this many letters. */
-  minLetters?: number;
+  /** A person's name: at least NAME_MIN_LETTERS letters and no periods. */
+  personName?: boolean;
 }) {
-  const missingLetters = minLetters ? lettersMissing(value, minLetters) : 0;
-  const letterMessage = missingLetters
-    ? `Add ${missingLetters} more letter${missingLetters === 1 ? "" : "s"}. A name needs at least ${minLetters} letters.`
-    : "";
-  const hintId = `${id}-letters-hint`;
+  const problem = personName ? nameProblem(value) : null;
+  const hintId = `${id}-name-hint`;
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-1">
         <label htmlFor={id}>
           <Label label={label} required={required} />
         </label>
-        {minLetters ? (
+        {personName ? (
           // Updates as they type, on the label line so the box stays level
           // with the boxes beside it. Empty until they start typing.
           <span id={hintId} aria-live="polite" className="text-xs font-medium text-red-700">
-            {missingLetters ? `${missingLetters} more letter${missingLetters === 1 ? "" : "s"} needed` : ""}
+            {problem?.hint ?? ""}
           </span>
         ) : null}
       </div>
@@ -69,11 +66,11 @@ export function TextField({
         placeholder={placeholder}
         min={min}
         max={max}
-        aria-describedby={[describedBy, missingLetters ? hintId : ""].filter(Boolean).join(" ") || undefined}
-        aria-invalid={missingLetters ? true : undefined}
+        aria-describedby={[describedBy, problem ? hintId : ""].filter(Boolean).join(" ") || undefined}
+        aria-invalid={problem ? true : undefined}
         // The browser refuses the submit and shows this message on the box
         // while it is set; an empty box is left to `required`.
-        ref={minLetters ? (el) => el?.setCustomValidity(letterMessage) : undefined}
+        ref={personName ? (el) => el?.setCustomValidity(problem?.message ?? "") : undefined}
         className={`mt-auto ${inputClasses}`}
       />
     </div>
@@ -85,10 +82,25 @@ export function countLetters(value: string): number {
   return (value.match(/\p{L}/gu) || []).length;
 }
 
-/** Letters still needed; 0 for an empty box, which `required` handles. */
-function lettersMissing(value: string, minLetters: number): number {
-  if (!value.trim()) return 0;
-  return Math.max(0, minLetters - countLetters(value));
+export const NAME_MIN_LETTERS = 3;
+
+/**
+ * What is wrong with a typed name, as a short live hint for the label line
+ * and a full sentence for the browser's submit message. null when it is fine
+ * or still empty (an empty box is left to `required`).
+ */
+function nameProblem(value: string): { hint: string; message: string } | null {
+  if (!value.trim()) return null;
+  if (value.includes(".")) {
+    return { hint: "No periods, please", message: "Names can't include periods. Please remove the period." };
+  }
+  const missing = NAME_MIN_LETTERS - countLetters(value);
+  if (missing <= 0) return null;
+  const letters = `${missing} more letter${missing === 1 ? "" : "s"}`;
+  return {
+    hint: `${letters} needed`,
+    message: `Add ${letters}. A name needs at least ${NAME_MIN_LETTERS} letters.`,
+  };
 }
 
 const PHONE_PATTERN = "\\(\\d{3}\\) \\d{3}-\\d{4}";

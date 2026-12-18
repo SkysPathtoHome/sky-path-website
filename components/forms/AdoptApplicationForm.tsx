@@ -216,9 +216,6 @@ const REFERENCE_THREE_KEYS: Record<keyof ReferenceValues, keyof AdoptFormState> 
   observedAnimalCare: "referenceThreeObservedAnimalCare",
 };
 
-// A reference name needs real letters, not "x" or "-".
-const MIN_REFERENCE_LETTERS = 3;
-
 function ReferenceFieldset({
   idPrefix,
   title,
@@ -240,7 +237,7 @@ function ReferenceFieldset({
           value={values.fullName}
           onChange={(v) => onChange("fullName", v)}
           required
-          minLetters={MIN_REFERENCE_LETTERS}
+          personName
         />
         <TextField
           id={`${idPrefix}-relationship`}
@@ -464,8 +461,8 @@ function AdoptApplicationFormInner() {
       <div className="space-y-4">
         <SectionHeading>Applicant Information</SectionHeading>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField id="adopt-first-name" label="First name" value={form.firstName} onChange={(v) => update("firstName", v)} required />
-          <TextField id="adopt-last-name" label="Last name" value={form.lastName} onChange={(v) => update("lastName", v)} required />
+          <TextField id="adopt-first-name" label="First name" value={form.firstName} onChange={(v) => update("firstName", v)} required personName />
+          <TextField id="adopt-last-name" label="Last name" value={form.lastName} onChange={(v) => update("lastName", v)} required personName />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField id="adopt-email" label="Email address" type="email" placeholder="you@example.com" value={form.email} onChange={(v) => update("email", v)} required />

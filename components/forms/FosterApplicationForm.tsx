@@ -328,8 +328,8 @@ export default function FosterApplicationForm() {
       <div className="space-y-4">
         <SectionHeading>Applicant Information</SectionHeading>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField id="foster-first-name" label="First name" value={form.firstName} onChange={(v) => update("firstName", v)} required />
-          <TextField id="foster-last-name" label="Last name" value={form.lastName} onChange={(v) => update("lastName", v)} required />
+          <TextField id="foster-first-name" label="First name" value={form.firstName} onChange={(v) => update("firstName", v)} required personName />
+          <TextField id="foster-last-name" label="Last name" value={form.lastName} onChange={(v) => update("lastName", v)} required personName />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField id="foster-email" label="Email address" type="email" placeholder="you@example.com" value={form.email} onChange={(v) => update("email", v)} required />
@@ -521,7 +521,7 @@ export default function FosterApplicationForm() {
         <SectionHeading>References</SectionHeading>
         <YesNoField name="authorizeContact" label="Do you authorize Sky's Path to Home to contact your landlord, veterinarian, personal references, or other animal-welfare organizations when evaluating your application?" value={form.authorizeContact} onChange={(v) => update("authorizeContact", v)} required />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <TextField id="foster-ref1-name" label="Personal reference name" value={form.ref1Name} onChange={(v) => update("ref1Name", v)} required minLetters={3} />
+          <TextField id="foster-ref1-name" label="Personal reference name" value={form.ref1Name} onChange={(v) => update("ref1Name", v)} required personName />
           <TextField id="foster-ref1-rel" label="Relationship to applicant" value={form.ref1Relationship} onChange={(v) => update("ref1Relationship", v)} required />
           <TextField id="foster-ref1-contact" label="Reference phone number or email" value={form.ref1Contact} onChange={(v) => update("ref1Contact", v)} required />
         </div>

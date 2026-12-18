@@ -90,7 +90,7 @@ export const NAME_MIN_LETTERS = 2;
  * and a full sentence for the browser's submit message. null when it is fine
  * or still empty (an empty box is left to `required`).
  */
-function nameProblem(value: string): { hint: string; message: string } | null {
+export function nameProblem(value: string): { hint: string; message: string } | null {
   if (!value.trim()) return null;
   if (value.includes(".")) {
     return { hint: "No periods, please", message: "Names can't include periods. Please remove the period." };

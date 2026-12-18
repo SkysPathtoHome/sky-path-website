@@ -26,6 +26,7 @@ export function TextField({
   min,
   max,
   describedBy,
+  minLetters,
 }: {
   id: string;
   label: string;
@@ -37,7 +38,10 @@ export function TextField({
   min?: number;
   max?: number;
   describedBy?: string;
+  /** Block the submit until the answer holds at least this many letters. */
+  minLetters?: number;
 }) {
+  const letterMessage = minLetters ? lettersMessage(value, minLetters) : "";
   return (
     <div className="flex h-full flex-col">
       <label htmlFor={id} className="pb-1">
@@ -53,10 +57,23 @@ export function TextField({
         min={min}
         max={max}
         aria-describedby={describedBy}
+        // The browser refuses the submit and shows this message on the box
+        // while it is set; an empty box is left to `required`.
+        ref={minLetters ? (el) => el?.setCustomValidity(letterMessage) : undefined}
         className={`mt-auto ${inputClasses}`}
       />
     </div>
   );
+}
+
+/** Letters in any alphabet, so names like José or Zoë count in full. */
+export function countLetters(value: string): number {
+  return (value.match(/\p{L}/gu) || []).length;
+}
+
+function lettersMessage(value: string, minLetters: number): string {
+  if (!value.trim() || countLetters(value) >= minLetters) return "";
+  return `Please enter at least ${minLetters} letters.`;
 }
 
 const PHONE_PATTERN = "\\(\\d{3}\\) \\d{3}-\\d{4}";

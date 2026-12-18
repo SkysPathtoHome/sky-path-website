@@ -216,6 +216,9 @@ const REFERENCE_THREE_KEYS: Record<keyof ReferenceValues, keyof AdoptFormState> 
   observedAnimalCare: "referenceThreeObservedAnimalCare",
 };
 
+// A reference name needs real letters, not "x" or "-".
+const MIN_REFERENCE_LETTERS = 3;
+
 function ReferenceFieldset({
   idPrefix,
   title,
@@ -237,6 +240,7 @@ function ReferenceFieldset({
           value={values.fullName}
           onChange={(v) => onChange("fullName", v)}
           required
+          minLetters={MIN_REFERENCE_LETTERS}
         />
         <TextField
           id={`${idPrefix}-relationship`}

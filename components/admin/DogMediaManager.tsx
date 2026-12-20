@@ -6,7 +6,7 @@ import type { DogMedia, DogUpdate, PhotoCrop } from "@/types/database";
 import PhotoCropEditor from "@/components/admin/PhotoCropEditor";
 import CroppedPhoto from "@/components/dogs/CroppedPhoto";
 import { focalFromCrop } from "@/lib/photo-crop";
-import { isHeicFile, prepareImageForUpload } from "@/lib/heic-convert";
+import { isHeicFile, prepareImageForUpload, UPLOAD_CACHE_SECONDS } from "@/lib/heic-convert";
 
 const MAX_DOG_PHOTOS = 5;
 const MAX_DOG_VIDEOS = 1;
@@ -124,14 +124,19 @@ export default function DogMediaManager({ dogId, dogName }: { dogId: string; dog
         setError(`${file.name}: unsupported file type.`);
         continue;
       }
-      // iPhone HEIC photos only display in Safari, so store a JPEG instead.
-      // Done before the size check: the JPEG is what gets stored.
-      if (isHeic) {
+      // Photos are stored as web-sized JPEGs (this also converts iPhone HEIC
+      // photos, which only display in Safari). Done before the size check:
+      // the JPEG is what gets stored.
+      if (isImage) {
         setUploading(true);
         try {
           file = await prepareImageForUpload(file);
         } catch {
-          setError(`${picked.name}: this iPhone (HEIC) photo could not be converted. Save it as a JPEG and try again.`);
+          setError(
+            isHeic
+              ? `${picked.name}: this iPhone (HEIC) photo could not be converted. Save it as a JPEG and try again.`
+              : `${picked.name}: this photo could not be read.`,
+          );
           setUploading(false);
           continue;
         }
@@ -172,7 +177,7 @@ export default function DogMediaManager({ dogId, dogName }: { dogId: string; dog
       const path = `${dogId}/${crypto.randomUUID()}.${ext}`;
 
       const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file, {
-        cacheControl: "3600",
+        cacheControl: UPLOAD_CACHE_SECONDS,
         upsert: false,
       });
       if (uploadError) {

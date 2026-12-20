@@ -9,7 +9,7 @@ import type { Event, EventInsert, EventStatus, EventUpdate } from "@/types/datab
 import { slugify } from "@/lib/slugify";
 import { triggerDeploy } from "@/lib/trigger-deploy";
 import { removeEventCoverObject } from "@/lib/storage-cleanup";
-import { isHeicFile, prepareImageForUpload } from "@/lib/heic-convert";
+import { isHeicFile, prepareImageForUpload, UPLOAD_CACHE_SECONDS } from "@/lib/heic-convert";
 import FocalPointPicker from "@/components/admin/FocalPointPicker";
 import RichTextField from "@/components/admin/RichTextField";
 
@@ -116,16 +116,22 @@ function EditEventForm() {
     setCoverError(null);
     const replacedCover = form.cover_image_url;
 
-    // iPhone HEIC photos only display in Safari, so store a JPEG instead.
-    // Some phones hand a HEIC over with no type at all, hence the check first.
+    // The cover is stored as a web-sized JPEG (this also converts iPhone HEIC
+    // photos, which only display in Safari). Some phones hand a HEIC over
+    // with no type at all, hence the check by content.
     let file = picked;
-    if (await isHeicFile(file)) {
+    const isHeic = await isHeicFile(file);
+    if (isHeic || file.type.startsWith("image/")) {
       setCoverUploading(true);
       try {
         file = await prepareImageForUpload(file);
       } catch {
         setCoverUploading(false);
-        setCoverError("This iPhone (HEIC) photo could not be converted. Save it as a JPEG and try again.");
+        setCoverError(
+          isHeic
+            ? "This iPhone (HEIC) photo could not be converted. Save it as a JPEG and try again."
+            : "This photo could not be read.",
+        );
         return;
       }
       setCoverUploading(false);
@@ -144,7 +150,7 @@ function EditEventForm() {
     const ext = file.name.split(".").pop() || "jpg";
     const path = `covers/${crypto.randomUUID()}.${ext}`;
     const { error: uploadError } = await supabase.storage.from("event-photos").upload(path, file, {
-      cacheControl: "3600",
+      cacheControl: UPLOAD_CACHE_SECONDS,
       upsert: false,
     });
     if (uploadError) {

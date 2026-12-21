@@ -3,7 +3,7 @@ export const siteConfig = {
   orgName: "Sky's Path to Home",
   tagline: "Every Dog Deserves a Safe Path Home",
   shortDescription:
-    "Sky's Path to Home is a Montana nonprofit dog rescue based near Joliet, serving Billings, Stillwater County, and surrounding communities. We work through foster homes to provide dogs with safety, veterinary care, stability, and the time they need to find the right permanent family. In addition, we intake dogs across the U.S. and can support adoption outside of Montana.",
+    "Sky's Path to Home is a Montana nonprofit, foster based dog rescue located near Joliet. We serve communities throughout Montana while also helping dogs in need across the United States. Through our foster network, we provide rescued dogs with safety, veterinary care, rehabilitation, stability, and the time they need to prepare for adoption into loving, permanent homes.",
   // Search-result title/description for the homepage. Kept separate from the
   // tagline and shortDescription (which are on-page copy) so search snippets
   // can lead with what people actually type: Montana dog rescue / adoption.

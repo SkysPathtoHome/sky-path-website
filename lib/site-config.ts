@@ -9,7 +9,7 @@ export const siteConfig = {
   // can lead with what people actually type: Montana dog rescue / adoption.
   seoTitle: "Sky's Path to Home | Montana Nonprofit Dog Rescue",
   seoDescription:
-    "Sky's Path to Home is a 501(c)(3) nonprofit dog rescue near Joliet, Montana. We rescue abused, senior, medical, and euthanasia-listed dogs, foster them, and find them loving homes.",
+    "Sky's Path to Home is a Montana nonprofit, foster based dog rescue located near Joliet. We serve communities throughout Montana while also helping dogs in need across the United States.",
   missionStatement:
     "To rescue dogs that have been abused, have medical issues, are elderly, or are on the euthanasia list. We rehabilitate, foster, and provide veterinary care to prepare each dog to be adopted into a loving family.",
   visionStatement:
